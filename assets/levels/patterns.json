@@ -1,0 +1,349 @@
+{
+  "description": "Переиспользуемые паттерны препятствий для генерации уровней",
+  "patterns": {
+    "simple_spike": {
+      "description": "Одиночный шип - базовый паттерн",
+      "difficulty": 1,
+      "length": 150,
+      "tags": ["basic", "spike"],
+      "obstacles": [
+        {
+          "type": "spike",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        }
+      ]
+    },
+    "spike_corridor": {
+      "description": "Коридор из шипов - нужно быстро прыгать",
+      "difficulty": 2,
+      "length": 300,
+      "tags": ["spike", "medium"],
+      "obstacles": [
+        {
+          "type": "spike",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        },
+        {
+          "type": "spike",
+          "offset": 100,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        },
+        {
+          "type": "spike",
+          "offset": 200,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        }
+      ]
+    },
+    "platform_single": {
+      "description": "Одиночная платформа - для отдыха",
+      "difficulty": 1,
+      "length": 200,
+      "tags": ["platform", "safe"],
+      "obstacles": [
+        {
+          "type": "platform",
+          "offset": 30,
+          "y_offset": -20,
+          "width": 150,
+          "height": 25,
+          "color": [70, 130, 180]
+        }
+      ]
+    },
+    "platform_stairs": {
+      "description": "Платформы как ступеньки - растущие и падающие",
+      "difficulty": 2,
+      "length": 350,
+      "tags": ["platform", "jumping"],
+      "obstacles": [
+        {
+          "type": "platform",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        },
+        {
+          "type": "platform",
+          "offset": 120,
+          "y_offset": -40,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        },
+        {
+          "type": "platform",
+          "offset": 240,
+          "y_offset": -80,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        }
+      ]
+    },
+    "platform_gap": {
+      "description": "Платформы через разрыв - требует точности",
+      "difficulty": 3,
+      "length": 400,
+      "tags": ["platform", "difficult"],
+      "obstacles": [
+        {
+          "type": "platform",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        },
+        {
+          "type": "platform",
+          "offset": 250,
+          "y_offset": 0,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        }
+      ]
+    },
+    "bouncing_platform": {
+      "description": "Прыгающая платформа - увеличивает прыжок",
+      "difficulty": 2,
+      "length": 150,
+      "tags": ["bounce", "platform"],
+      "obstacles": [
+        {
+          "type": "bouncing_platform",
+          "offset": 30,
+          "y_offset": -20,
+          "width": 150,
+          "height": 25,
+          "color": [255, 215, 0]
+        }
+      ]
+    },
+    "ice_platform": {
+      "description": "Ледяная платформа - скользкая",
+      "difficulty": 2,
+      "length": 150,
+      "tags": ["ice", "platform"],
+      "obstacles": [
+        {
+          "type": "ice_platform",
+          "offset": 30,
+          "y_offset": -20,
+          "width": 150,
+          "height": 25,
+          "color": [173, 216, 230]
+        }
+      ]
+    },
+    "spike_cluster": {
+      "description": "Кластер шипов - много опасности на маленьком пространстве",
+      "difficulty": 3,
+      "length": 200,
+      "tags": ["spike", "hard", "cluster"],
+      "obstacles": [
+        {
+          "type": "spike",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        },
+        {
+          "type": "spike",
+          "offset": 50,
+          "y_offset": -50,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        },
+        {
+          "type": "spike",
+          "offset": 100,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        }
+      ]
+    },
+    "moving_spike": {
+      "description": "Движущийся шип - непредсказуемый",
+      "difficulty": 2,
+      "length": 150,
+      "tags": ["spike", "moving"],
+      "obstacles": [
+        {
+          "type": "moving_spike",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [199, 21, 133]
+        }
+      ]
+    },
+    "rotating_spike": {
+      "description": "Вращающийся шип - опасный",
+      "difficulty": 3,
+      "length": 150,
+      "tags": ["spike", "rotating", "hard"],
+      "obstacles": [
+        {
+          "type": "rotating_spike",
+          "offset": 30,
+          "y_offset": -50,
+          "width": 60,
+          "height": 60,
+          "color": [255, 69, 0]
+        }
+      ]
+    },
+    "disappearing_platform": {
+      "description": "Исчезающая платформа - время имеет значение",
+      "difficulty": 3,
+      "length": 150,
+      "tags": ["platform", "disappear", "timing"],
+      "obstacles": [
+        {
+          "type": "disappearing_platform",
+          "offset": 30,
+          "y_offset": -20,
+          "width": 120,
+          "height": 25,
+          "color": [200, 200, 200]
+        }
+      ]
+    },
+    "mixed_easy": {
+      "description": "Смесь платформ и простых шипов - разнообразие",
+      "difficulty": 2,
+      "length": 400,
+      "tags": ["mixed", "easy"],
+      "obstacles": [
+        {
+          "type": "platform",
+          "offset": 0,
+          "y_offset": -20,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        },
+        {
+          "type": "spike",
+          "offset": 150,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        },
+        {
+          "type": "platform",
+          "offset": 250,
+          "y_offset": -40,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        }
+      ]
+    },
+    "mixed_medium": {
+      "description": "Смесь сложных препятствий",
+      "difficulty": 3,
+      "length": 450,
+      "tags": ["mixed", "medium"],
+      "obstacles": [
+        {
+          "type": "moving_spike",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [199, 21, 133]
+        },
+        {
+          "type": "platform",
+          "offset": 120,
+          "y_offset": -40,
+          "width": 120,
+          "height": 25,
+          "color": [70, 130, 180]
+        },
+        {
+          "type": "spike_cluster",
+          "offset": 300,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        }
+      ]
+    },
+    "challenge_gauntlet": {
+      "description": "Проверка мастерства - все типы препятствий",
+      "difficulty": 4,
+      "length": 600,
+      "tags": ["challenge", "hard", "all"],
+      "obstacles": [
+        {
+          "type": "spike",
+          "offset": 0,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [220, 20, 60]
+        },
+        {
+          "type": "bouncing_platform",
+          "offset": 120,
+          "y_offset": -20,
+          "width": 120,
+          "height": 25,
+          "color": [255, 215, 0]
+        },
+        {
+          "type": "moving_spike",
+          "offset": 250,
+          "y_offset": 0,
+          "width": 60,
+          "height": 100,
+          "color": [199, 21, 133]
+        },
+        {
+          "type": "ice_platform",
+          "offset": 350,
+          "y_offset": -20,
+          "width": 120,
+          "height": 25,
+          "color": [173, 216, 230]
+        },
+        {
+          "type": "rotating_spike",
+          "offset": 480,
+          "y_offset": -50,
+          "width": 60,
+          "height": 60,
+          "color": [255, 69, 0]
+        }
+      ]
+    }
+  }
+}

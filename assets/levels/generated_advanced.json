@@ -1,0 +1,95 @@
+{
+  "name": "Master Challenge (Generated)",
+  "description": "Уровень сгенерирован из архитектуры для опытных игроков - испытание мастерства",
+  "player_start_x": 150,
+  "player_start_y": 400,
+  "speed": 5,
+  "level_end_x": 3200,
+  "architecture": "advanced_level",
+  "difficulty_estimate": 4.0,
+  "sections": [
+    {
+      "name": "spike_gauntlet",
+      "description": "Коридор шипов - без пощады",
+      "start_x": 0,
+      "end_x": 1000,
+      "difficulty": 3,
+      "theme": "danger",
+      "allow_random": false,
+      "pattern_tags": ["spike", "cluster"],
+      "waves": [
+        {
+          "level": 3,
+          "description": "Волна кластеров шипов",
+          "pattern_tags": ["spike", "cluster"],
+          "spawn_interval": 250,
+          "difficulty_multiplier": 1.4,
+          "color_variance": true,
+          "size_variance": false
+        },
+        {
+          "level": 4,
+          "description": "Волна сложных паттернов",
+          "pattern_tags": ["spike", "hard"],
+          "spawn_interval": 200,
+          "difficulty_multiplier": 1.6,
+          "color_variance": true,
+          "size_variance": true
+        }
+      ]
+    },
+    {
+      "name": "moving_section",
+      "description": "Движущиеся препятствия - требует реакции",
+      "start_x": 1000,
+      "end_x": 2000,
+      "difficulty": 4,
+      "theme": "chaos",
+      "allow_random": false,
+      "pattern_tags": ["moving", "rotating"],
+      "waves": [
+        {
+          "level": 4,
+          "description": "Волна движущихся шипов",
+          "pattern_tags": ["moving"],
+          "spawn_interval": 200,
+          "difficulty_multiplier": 1.5,
+          "color_variance": true,
+          "size_variance": false
+        },
+        {
+          "level": 4,
+          "description": "Волна вращающихся шипов",
+          "pattern_tags": ["rotating"],
+          "spawn_interval": 250,
+          "difficulty_multiplier": 1.7,
+          "color_variance": true,
+          "size_variance": true
+        }
+      ]
+    },
+    {
+      "name": "master_gauntlet",
+      "description": "Финальный вызов - все препятствия вместе",
+      "start_x": 2000,
+      "end_x": 3200,
+      "difficulty": 5,
+      "theme": "nightmare",
+      "allow_random": true,
+      "pattern_tags": ["challenge", "hard", "all"],
+      "waves": [
+        {
+          "level": 5,
+          "description": "Волна мастерства - все типы препятствий",
+          "pattern_tags": ["challenge", "all"],
+          "spawn_interval": 180,
+          "difficulty_multiplier": 1.8,
+          "color_variance": true,
+          "size_variance": true
+        }
+      ]
+    }
+  ],
+  "obstacles": [],
+  "amethysts": []
+}

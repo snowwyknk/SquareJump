@@ -1,0 +1,413 @@
+{
+  "description": "Архитектуры уровней - структурированные маршруты с секциями и волнами",
+  "architectures": {
+    "beginner_level": {
+      "description": "Уровень для новичков - медленное введение в игру",
+      "difficulty": 1,
+      "sections": [
+        {
+          "name": "intro",
+          "description": "Введение - одиночные платформы",
+          "start_x": 0,
+          "end_x": 800,
+          "difficulty": 1,
+          "theme": "default",
+          "allow_random": false,
+          "pattern_tags": ["platform", "safe"],
+          "waves": [
+            {
+              "level": 1,
+              "description": "Первая волна - простые платформы для привыкания",
+              "pattern_tags": ["platform"],
+              "spawn_interval": 200,
+              "difficulty_multiplier": 0.8,
+              "color_variance": false,
+              "size_variance": false
+            }
+          ]
+        },
+        {
+          "name": "easy",
+          "description": "Легко - простые шипы и платформы",
+          "start_x": 800,
+          "end_x": 1600,
+          "difficulty": 1,
+          "theme": "default",
+          "allow_random": false,
+          "pattern_tags": ["spike", "platform"],
+          "waves": [
+            {
+              "level": 1,
+              "description": "Волна простых шипов",
+              "pattern_tags": ["spike"],
+              "spawn_interval": 250,
+              "difficulty_multiplier": 0.8,
+              "color_variance": true,
+              "size_variance": false
+            }
+          ]
+        },
+        {
+          "name": "finish",
+          "description": "Финиш - смешанное препятствия",
+          "start_x": 1600,
+          "end_x": 2200,
+          "difficulty": 2,
+          "theme": "default",
+          "allow_random": false,
+          "pattern_tags": ["mixed"],
+          "waves": [
+            {
+              "level": 2,
+              "description": "Волна смешанных препятствий для новичков",
+              "pattern_tags": ["mixed", "easy"],
+              "spawn_interval": 300,
+              "difficulty_multiplier": 1.0,
+              "color_variance": true,
+              "size_variance": false
+            }
+          ]
+        }
+      ]
+    },
+    "intermediate_level": {
+      "description": "Уровень для среднего игрока - разнообразные вызовы",
+      "difficulty": 2,
+      "sections": [
+        {
+          "name": "warmup",
+          "description": "Разминка - платформы для привыкания",
+          "start_x": 0,
+          "end_x": 600,
+          "difficulty": 1,
+          "theme": "default",
+          "allow_random": false,
+          "pattern_tags": ["platform"],
+          "waves": [
+            {
+              "level": 1,
+              "description": "Простые платформы",
+              "pattern_tags": ["platform"],
+              "spawn_interval": 200,
+              "difficulty_multiplier": 0.9,
+              "color_variance": false,
+              "size_variance": false
+            }
+          ]
+        },
+        {
+          "name": "spike_section",
+          "description": "Секция шипов - требует внимательности",
+          "start_x": 600,
+          "end_x": 1400,
+          "difficulty": 2,
+          "theme": "default",
+          "allow_random": false,
+          "pattern_tags": ["spike", "moving"],
+          "waves": [
+            {
+              "level": 2,
+              "description": "Волна простых шипов",
+              "pattern_tags": ["spike"],
+              "spawn_interval": 200,
+              "difficulty_multiplier": 1.0,
+              "color_variance": true,
+              "size_variance": false
+            },
+            {
+              "level": 2,
+              "description": "Волна движущихся шипов",
+              "pattern_tags": ["moving"],
+              "spawn_interval": 250,
+              "difficulty_multiplier": 1.2,
+              "color_variance": true,
+              "size_variance": false
+            }
+          ]
+        },
+        {
+          "name": "mixed_section",
+          "description": "Смешанная секция - все типы препятствий",
+          "start_x": 1400,
+          "end_x": 2400,
+          "difficulty": 3,
+          "theme": "default",
+          "allow_random": false,
+          "pattern_tags": ["mixed"],
+          "waves": [
+            {
+              "level": 3,
+              "description": "Волна смешанных средних препятствий",
+              "pattern_tags": ["mixed", "medium"],
+              "spawn_interval": 280,
+              "difficulty_multiplier": 1.3,
+              "color_variance": true,
+              "size_variance": false
+            }
+          ]
+        }
+      ]
+    },
+    "advanced_level": {
+      "description": "Уровень для опытных игроков - испытание мастерства",
+      "difficulty": 4,
+      "sections": [
+        {
+          "name": "spike_gauntlet",
+          "description": "Коридор шипов - без пощады",
+          "start_x": 0,
+          "end_x": 1000,
+          "difficulty": 3,
+          "theme": "danger",
+          "allow_random": false,
+          "pattern_tags": ["spike", "cluster"],
+          "waves": [
+            {
+              "level": 3,
+              "description": "Волна кластеров шипов",
+              "pattern_tags": ["spike", "cluster"],
+              "spawn_interval": 250,
+              "difficulty_multiplier": 1.4,
+              "color_variance": true,
+              "size_variance": false
+            },
+            {
+              "level": 4,
+              "description": "Волна сложных паттернов",
+              "pattern_tags": ["spike", "hard"],
+              "spawn_interval": 200,
+              "difficulty_multiplier": 1.6,
+              "color_variance": true,
+              "size_variance": true
+            }
+          ]
+        },
+        {
+          "name": "moving_section",
+          "description": "Движущиеся препятствия - требует реакции",
+          "start_x": 1000,
+          "end_x": 2000,
+          "difficulty": 4,
+          "theme": "chaos",
+          "allow_random": false,
+          "pattern_tags": ["moving", "rotating"],
+          "waves": [
+            {
+              "level": 4,
+              "description": "Волна движущихся шипов",
+              "pattern_tags": ["moving"],
+              "spawn_interval": 200,
+              "difficulty_multiplier": 1.5,
+              "color_variance": true,
+              "size_variance": false
+            },
+            {
+              "level": 4,
+              "description": "Волна вращающихся шипов",
+              "pattern_tags": ["rotating"],
+              "spawn_interval": 250,
+              "difficulty_multiplier": 1.7,
+              "color_variance": true,
+              "size_variance": true
+            }
+          ]
+        },
+        {
+          "name": "master_gauntlet",
+          "description": "Финальный вызов - все препятствия вместе",
+          "start_x": 2000,
+          "end_x": 3200,
+          "difficulty": 5,
+          "theme": "nightmare",
+          "allow_random": true,
+          "pattern_tags": ["challenge", "hard", "all"],
+          "waves": [
+            {
+              "level": 5,
+              "description": "Волна мастерства - все типы препятствий",
+              "pattern_tags": ["challenge", "all"],
+              "spawn_interval": 180,
+              "difficulty_multiplier": 1.8,
+              "color_variance": true,
+              "size_variance": true
+            }
+          ]
+        }
+      ]
+    },
+    "platform_master": {
+      "description": "Уровень для мастеров платформ - прыгай и летай",
+      "difficulty": 3,
+      "sections": [
+        {
+          "name": "platform_basics",
+          "description": "Основы - простые платформы",
+          "start_x": 0,
+          "end_x": 800,
+          "difficulty": 1,
+          "theme": "skyblue",
+          "allow_random": false,
+          "pattern_tags": ["platform"],
+          "waves": [
+            {
+              "level": 1,
+              "description": "Простые платформы",
+              "pattern_tags": ["platform"],
+              "spawn_interval": 220,
+              "difficulty_multiplier": 1.0,
+              "color_variance": false,
+              "size_variance": false
+            }
+          ]
+        },
+        {
+          "name": "platform_jumps",
+          "description": "Прыжки - платформы как ступеньки",
+          "start_x": 800,
+          "end_x": 1800,
+          "difficulty": 2,
+          "theme": "skyblue",
+          "allow_random": false,
+          "pattern_tags": ["platform", "jumping"],
+          "waves": [
+            {
+              "level": 2,
+              "description": "Платформы-ступеньки",
+              "pattern_tags": ["platform", "jumping"],
+              "spawn_interval": 250,
+              "difficulty_multiplier": 1.1,
+              "color_variance": true,
+              "size_variance": false
+            },
+            {
+              "level": 2,
+              "description": "Прыжки через разрывы",
+              "pattern_tags": ["platform", "difficult"],
+              "spawn_interval": 300,
+              "difficulty_multiplier": 1.3,
+              "color_variance": true,
+              "size_variance": true
+            }
+          ]
+        },
+        {
+          "name": "special_platforms",
+          "description": "Специальные платформы - отскоки и лёд",
+          "start_x": 1800,
+          "end_x": 2800,
+          "difficulty": 3,
+          "theme": "skyblue",
+          "allow_random": false,
+          "pattern_tags": ["bounce", "ice"],
+          "waves": [
+            {
+              "level": 3,
+              "description": "Прыгающие платформы",
+              "pattern_tags": ["bounce"],
+              "spawn_interval": 220,
+              "difficulty_multiplier": 1.4,
+              "color_variance": true,
+              "size_variance": false
+            },
+            {
+              "level": 3,
+              "description": "Ледяные платформы",
+              "pattern_tags": ["ice"],
+              "spawn_interval": 250,
+              "difficulty_multiplier": 1.5,
+              "color_variance": false,
+              "size_variance": false
+            }
+          ]
+        }
+      ]
+    },
+    "spike_master": {
+      "description": "Уровень для любителей острых ощущений - шипы везде!",
+      "difficulty": 4,
+      "sections": [
+        {
+          "name": "simple_spikes",
+          "description": "Простые шипы - начало",
+          "start_x": 0,
+          "end_x": 600,
+          "difficulty": 1,
+          "theme": "danger",
+          "allow_random": false,
+          "pattern_tags": ["spike"],
+          "waves": [
+            {
+              "level": 1,
+              "description": "Одиночные шипы",
+              "pattern_tags": ["spike"],
+              "spawn_interval": 250,
+              "difficulty_multiplier": 1.0,
+              "color_variance": true,
+              "size_variance": false
+            }
+          ]
+        },
+        {
+          "name": "spike_corridors",
+          "description": "Коридоры шипов - требует навыка",
+          "start_x": 600,
+          "end_x": 1600,
+          "difficulty": 3,
+          "theme": "danger",
+          "allow_random": false,
+          "pattern_tags": ["spike", "cluster"],
+          "waves": [
+            {
+              "level": 2,
+              "description": "Коридоры шипов",
+              "pattern_tags": ["spike"],
+              "spawn_interval": 180,
+              "difficulty_multiplier": 1.2,
+              "color_variance": true,
+              "size_variance": false
+            },
+            {
+              "level": 3,
+              "description": "Кластеры шипов",
+              "pattern_tags": ["cluster"],
+              "spawn_interval": 200,
+              "difficulty_multiplier": 1.4,
+              "color_variance": true,
+              "size_variance": true
+            }
+          ]
+        },
+        {
+          "name": "advanced_spikes",
+          "description": "Продвинутые шипы - движущиеся и вращающиеся",
+          "start_x": 1600,
+          "end_x": 2800,
+          "difficulty": 4,
+          "theme": "danger",
+          "allow_random": false,
+          "pattern_tags": ["moving", "rotating"],
+          "waves": [
+            {
+              "level": 4,
+              "description": "Движущиеся шипы",
+              "pattern_tags": ["moving"],
+              "spawn_interval": 200,
+              "difficulty_multiplier": 1.5,
+              "color_variance": true,
+              "size_variance": false
+            },
+            {
+              "level": 4,
+              "description": "Вращающиеся шипы",
+              "pattern_tags": ["rotating"],
+              "spawn_interval": 220,
+              "difficulty_multiplier": 1.6,
+              "color_variance": true,
+              "size_variance": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

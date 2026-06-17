@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+
+env/
+venv/
+
+# Database and progress
+*.db
+*.sqlite3
+level_progress.json
+stats.json
+settings.json
+
+# IDE
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db

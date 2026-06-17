@@ -1,0 +1,76 @@
+{
+  "name": "Beginner Levels (Generated)",
+  "description": "Уровень сгенерирован из архитектуры для начинающих",
+  "player_start_x": 150,
+  "player_start_y": 400,
+  "speed": 5,
+  "level_end_x": 2200,
+  "architecture": "beginner_level",
+  "sections": [
+    {
+      "name": "intro",
+      "description": "Введение - одиночные платформы",
+      "start_x": 0,
+      "end_x": 800,
+      "difficulty": 1,
+      "theme": "default",
+      "allow_random": false,
+      "pattern_tags": ["platform", "safe"],
+      "waves": [
+        {
+          "level": 1,
+          "description": "Первая волна - простые платформы для привыкания",
+          "pattern_tags": ["platform"],
+          "spawn_interval": 200,
+          "difficulty_multiplier": 0.8,
+          "color_variance": false,
+          "size_variance": false
+        }
+      ]
+    },
+    {
+      "name": "easy",
+      "description": "Легко - простые шипы и платформы",
+      "start_x": 800,
+      "end_x": 1600,
+      "difficulty": 1,
+      "theme": "default",
+      "allow_random": false,
+      "pattern_tags": ["spike", "platform"],
+      "waves": [
+        {
+          "level": 1,
+          "description": "Волна простых шипов",
+          "pattern_tags": ["spike"],
+          "spawn_interval": 250,
+          "difficulty_multiplier": 0.8,
+          "color_variance": true,
+          "size_variance": false
+        }
+      ]
+    },
+    {
+      "name": "finish",
+      "description": "Финиш - смешанное препятствия",
+      "start_x": 1600,
+      "end_x": 2200,
+      "difficulty": 2,
+      "theme": "default",
+      "allow_random": false,
+      "pattern_tags": ["mixed"],
+      "waves": [
+        {
+          "level": 2,
+          "description": "Волна смешанных препятствий для новичков",
+          "pattern_tags": ["mixed", "easy"],
+          "spawn_interval": 300,
+          "difficulty_multiplier": 1.0,
+          "color_variance": true,
+          "size_variance": false
+        }
+      ]
+    }
+  ],
+  "obstacles": [],
+  "amethysts": []
+}

@@ -1,0 +1,146 @@
+{
+    "name": "my_level",
+    "player_start_x": 150,
+    "player_start_y": 400,
+    "speed": 8,
+    "level_end_x": 3000,
+    "obstacles": [
+        {
+            "x": 640,
+            "y": 360,
+            "type": "ice_platform",
+            "w": 120,
+            "h": 25,
+            "color": [
+                173,
+                216,
+                230
+            ]
+        },
+        {
+            "x": 320,
+            "y": 320,
+            "type": "platform",
+            "w": 120,
+            "h": 25,
+            "color": [
+                70,
+                130,
+                180
+            ]
+        },
+        {
+            "x": 560,
+            "y": 480,
+            "type": "moving_spike",
+            "w": 50,
+            "h": 80,
+            "color": [
+                255,
+                69,
+                0
+            ],
+            "move_speed": 2.0,
+            "move_direction": 1,
+            "original_y": 480
+        },
+        {
+            "x": 840,
+            "y": 400,
+            "type": "rotating_spike",
+            "w": 50,
+            "h": 80,
+            "color": [
+                255,
+                100,
+                100
+            ]
+        },
+        {
+            "x": 1080,
+            "y": 400,
+            "type": "bouncing_platform",
+            "w": 120,
+            "h": 25,
+            "color": [
+                0,
+                200,
+                100
+            ]
+        },
+        {
+            "x": 880,
+            "y": 200,
+            "type": "disappearing_platform",
+            "w": 120,
+            "h": 25,
+            "color": [
+                255,
+                165,
+                0
+            ]
+        },
+        {
+            "x": 160,
+            "y": 440,
+            "type": "spike",
+            "w": 60,
+            "h": 80,
+            "color": [
+                220,
+                20,
+                60
+            ]
+        },
+        {
+            "x": 160,
+            "y": 440,
+            "type": "spike",
+            "w": 60,
+            "h": 80,
+            "color": [
+                220,
+                20,
+                60
+            ]
+        },
+        {
+            "x": 280,
+            "y": 480,
+            "type": "spike",
+            "w": 60,
+            "h": 80,
+            "color": [
+                220,
+                20,
+                60
+            ]
+        },
+        {
+            "x": 40,
+            "y": 0,
+            "type": "spike",
+            "w": 60,
+            "h": 80,
+            "color": [
+                220,
+                20,
+                60
+            ]
+        },
+        {
+            "x": 40,
+            "y": 0,
+            "type": "spike",
+            "w": 60,
+            "h": 80,
+            "color": [
+                220,
+                20,
+                60
+            ]
+        }
+    ],
+    "amethysts": [],
+    "random_generation": false
+}
