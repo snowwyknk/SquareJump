@@ -1,7 +1,6 @@
 import pygame
 import logging
 from typing import Callable, Optional, Tuple, List
-from src.localization import Localization
 
 class Button:
     """Класс кнопки с улучшенным UX"""

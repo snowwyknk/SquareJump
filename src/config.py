@@ -1,7 +1,6 @@
 # config.py
 import pygame
 import os
-import logging
 
 # Инициализация pygame
 pygame.init()

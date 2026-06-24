@@ -6,8 +6,8 @@
 import json
 import os
 import logging
-from typing import Dict, List, Optional, Tuple
-from datetime import datetime, timedelta
+from typing import Dict, List
+from datetime import datetime
 import statistics
 
 

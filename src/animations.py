@@ -1,6 +1,6 @@
 import pygame
 import logging
-from typing import List, Tuple, Optional
+from typing import List, Optional
 
 class Animation:
     """Класс для управления анимациями спрайтов"""
