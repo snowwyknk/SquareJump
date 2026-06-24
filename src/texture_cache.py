@@ -5,7 +5,7 @@
 
 import pygame
 import logging
-from typing import Optional, Tuple, Dict
+from typing import Tuple, Dict
 from src.enums import ObstacleType
 
 

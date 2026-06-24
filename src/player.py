@@ -1,4 +1,3 @@
-import math
 import logging
 import pygame
 from typing import Optional, Tuple
@@ -91,7 +90,6 @@ class Player:
     def get_rect(self) -> pygame.Rect:
         """Получение прямоугольника игрока для коллизий"""
         try:
-            import pygame
             return pygame.Rect(self.x, self.y, self.size, self.size)
         except Exception as e:
             logging.error(f"Error getting player rect: {e}")

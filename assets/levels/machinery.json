@@ -1,0 +1,269 @@
+{
+    "name": "Механизмы",
+    "player_start_x": 150,
+    "player_start_y": 400,
+    "speed": 8,
+    "level_end_x": 5000,
+    "obstacles": [
+        {
+            "x": 450,
+            "y": 380,
+            "w": 160,
+            "h": 25,
+            "type": "disappearing_platform",
+            "color": [
+                90,
+                90,
+                100
+            ]
+        },
+        {
+            "x": 754,
+            "y": 430,
+            "w": 70,
+            "h": 70,
+            "type": "rotating_spike",
+            "color": [
+                220,
+                20,
+                60
+            ]
+        },
+        {
+            "x": 1024,
+            "y": 320,
+            "w": 160,
+            "h": 25,
+            "type": "platform",
+            "color": [
+                90,
+                90,
+                100
+            ]
+        },
+        {
+            "x": 1304,
+            "y": 270,
+            "w": 200,
+            "h": 25,
+            "type": "platform",
+            "color": [
+                90,
+                90,
+                100
+            ]
+        },
+        {
+            "x": 1579,
+            "y": 230,
+            "w": 200,
+            "h": 25,
+            "type": "disappearing_platform",
+            "color": [
+                120,
+                120,
+                130
+            ]
+        },
+        {
+            "x": 1906,
+            "y": 380,
+            "w": 140,
+            "h": 25,
+            "type": "disappearing_platform",
+            "color": [
+                120,
+                120,
+                130
+            ]
+        },
+        {
+            "x": 2206,
+            "y": 390,
+            "w": 60,
+            "h": 90,
+            "type": "moving_spike",
+            "color": [
+                220,
+                20,
+                60
+            ],
+            "move_speed": 2.5,
+            "move_direction": 1,
+            "original_y": 390
+        },
+        {
+            "x": 2492,
+            "y": 390,
+            "w": 60,
+            "h": 90,
+            "type": "moving_spike",
+            "color": [
+                220,
+                20,
+                60
+            ],
+            "move_speed": 2.5,
+            "move_direction": 1,
+            "original_y": 390
+        },
+        {
+            "x": 2811,
+            "y": 390,
+            "w": 60,
+            "h": 90,
+            "type": "moving_spike",
+            "color": [
+                220,
+                20,
+                60
+            ],
+            "move_speed": 2.5,
+            "move_direction": 1,
+            "original_y": 390
+        },
+        {
+            "x": 3107,
+            "y": 430,
+            "w": 70,
+            "h": 70,
+            "type": "rotating_spike",
+            "color": [
+                220,
+                20,
+                60
+            ]
+        },
+        {
+            "x": 3430,
+            "y": 390,
+            "w": 60,
+            "h": 90,
+            "type": "moving_spike",
+            "color": [
+                220,
+                20,
+                60
+            ],
+            "move_speed": 2.5,
+            "move_direction": 1,
+            "original_y": 390
+        },
+        {
+            "x": 3726,
+            "y": 320,
+            "w": 160,
+            "h": 25,
+            "type": "disappearing_platform",
+            "color": [
+                255,
+                165,
+                0
+            ]
+        },
+        {
+            "x": 4001,
+            "y": 430,
+            "w": 70,
+            "h": 70,
+            "type": "rotating_spike",
+            "color": [
+                220,
+                20,
+                60
+            ]
+        },
+        {
+            "x": 4271,
+            "y": 270,
+            "w": 160,
+            "h": 25,
+            "type": "disappearing_platform",
+            "color": [
+                120,
+                120,
+                130
+            ]
+        },
+        {
+            "x": 4603,
+            "y": 430,
+            "w": 70,
+            "h": 70,
+            "type": "rotating_spike",
+            "color": [
+                220,
+                20,
+                60
+            ]
+        }
+    ],
+    "amethysts": [
+        {
+            "x": 530,
+            "y": 310,
+            "size": 30
+        },
+        {
+            "x": 789,
+            "y": 270,
+            "size": 30
+        },
+        {
+            "x": 1104,
+            "y": 250,
+            "size": 30
+        },
+        {
+            "x": 1404,
+            "y": 200,
+            "size": 30
+        },
+        {
+            "x": 1976,
+            "y": 310,
+            "size": 30
+        },
+        {
+            "x": 2236,
+            "y": 250,
+            "size": 30
+        },
+        {
+            "x": 2841,
+            "y": 250,
+            "size": 30
+        },
+        {
+            "x": 3142,
+            "y": 270,
+            "size": 30
+        },
+        {
+            "x": 3460,
+            "y": 250,
+            "size": 30
+        },
+        {
+            "x": 3806,
+            "y": 250,
+            "size": 30
+        },
+        {
+            "x": 4036,
+            "y": 270,
+            "size": 30
+        },
+        {
+            "x": 4351,
+            "y": 200,
+            "size": 30
+        },
+        {
+            "x": 4638,
+            "y": 270,
+            "size": 30
+        }
+    ],
+    "random_generation": false
+}

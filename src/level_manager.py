@@ -131,7 +131,10 @@ class LevelManager:
     - Сохранением и загрузкой
     """
 
-    def __init__(self, levels_dir: str = "assets/levels"):
+    def __init__(self, levels_dir: Optional[str] = None):
+        if levels_dir is None:
+            project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            levels_dir = os.path.join(project_root, "assets", "levels")
         self.levels_dir = levels_dir
         self.patterns: Dict[str, Pattern] = {}
         self.architectures: Dict[str, List[Section]] = {}
@@ -345,9 +348,9 @@ class LevelManager:
 
         # Проверить обязательные поля
         required_fields = ["name", "player_start_x", "player_start_y", "speed", "level_end_x"]
-        for field in required_fields:
-            if field not in level_data:
-                warnings.append(f"Missing required field: {field}")
+        for required_field in required_fields:
+            if required_field not in level_data:
+                warnings.append(f"Missing required field: {required_field}")
 
         # Проверить препятствия
         obstacles = level_data.get("obstacles", [])
@@ -359,7 +362,7 @@ class LevelManager:
             max_x = max(obs.get("x", 0) for obs in obstacles)
             level_end = level_data.get("level_end_x", 1000)
             if max_x > level_end + 500:
-                warnings.append(f"Obstacles extend beyond level_end_x")
+                warnings.append("Obstacles extend beyond level_end_x")
 
         # Проверить перекрытия
         for i, obs1 in enumerate(obstacles):

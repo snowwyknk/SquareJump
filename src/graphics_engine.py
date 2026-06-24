@@ -6,7 +6,7 @@
 import pygame
 import math
 import random
-from typing import Tuple, List, Optional
+from typing import Tuple, List
 from enum import Enum
 
 class GradientType(Enum):

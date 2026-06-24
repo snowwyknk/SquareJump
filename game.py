@@ -10,38 +10,7 @@ import logging
 import datetime
 import math
 import time
-from enum import Enum
-import numpy as np
-
-# Новые импорты для улучшенной графики
-HAS_SHADERS = False
-HAS_PARTICLES = False
-HAS_GUI = False
-
-try:
-    import pygame_shaders
-    has_shaders = True
-    print("pygame-shaders available")
-except ImportError:
-    has_shaders = False
-    print("pygame-shaders not available, shaders disabled")
-
-try:
-    import pygame_particles
-    has_particles = True
-    print("pygame-particles available")
-except ImportError:
-    has_particles = False
-    print("pygame-particles not available, enhanced particles disabled")
-
-try:
-    import pygame_gui
-    has_gui = True
-    print("pygame-gui available")
-except ImportError:
-    has_gui = False
-    print("pygame-gui not available, enhanced GUI disabled")
-
+import importlib.util
 
 from src.enums import GameState, ObstacleType, BonusType, EffectType, QuestType
 from src.localization import Localization
@@ -50,15 +19,15 @@ from src.obstacles import Obstacle, Amethyst, Bonus
 from src.particles import ParticleSystem
 from src.shop import ShopItem
 from src.animations import Animation, Animator
-from src.ui import Button, ProgressBar, UIManager
-from src.graphics_engine import BackgroundGenerator, GlowEffect, ParticleExplosion, SpeedLines
+from src.ui import UIManager
+from src.graphics_engine import BackgroundGenerator, ParticleExplosion
 from src.texture_cache import TextureCache
 
 
 from src.analytics import Analytics
-from src.ui_statistics import StatisticsPanel, AchievementBadge, PerformanceGraph, LevelProgressionChart, StatisticsScreen
-from src.themes import ThemeManager, ThemeType, Color
-from src.enhancements import EnhancedPlayer, EnhancedObstacle, EnhancedParticleSystem, PerformanceMonitor
+from src.ui_statistics import StatisticsScreen
+from src.themes import ThemeManager, ThemeType
+from src.enhancements import PerformanceMonitor
 from src.level_manager import LevelManager
 
 # Настройка логирования
@@ -250,11 +219,8 @@ class Game:
         has_particles = False
         has_gui = False
         
-        try:
-            import pygame_shaders
+        if importlib.util.find_spec("pygame_shaders") is not None:
             has_shaders = True
-        except ImportError:
-            pass
         
         try:
             import pygame_particles
@@ -2092,32 +2058,6 @@ class Game:
             self.menu = None
             self.selected_option = 0
 
-    def show_level_select_menu(self):
-        """Показать меню выбора уровня с локализацией"""
-        self.level_select_menu.clear()
-        self.level_select_menu.add.label(
-            self.localization.get('level_select').upper(), 
-            font_color=self.GOLD
-        )
-        
-        for i, level in enumerate(self.available_levels):
-            # Локализуем описание уровня
-            level_name = level['name']
-            level_desc = level['description']
-            
-            # Если описание нуждается в локализации
-            if level_desc in self.localization.texts:
-                level_desc = self.localization.get(level_desc)
-            
-            self.level_select_menu.add.button(
-                f"{level_name} - {level_desc}", 
-                lambda idx=i: self.start_selected_level(idx)
-            )
-        
-        self.level_select_menu.add.button(self.localization.get('back'), self.return_to_main_menu)
-        self.state = GameState.MENU
-        self.menu = self.level_select_menu
-
     def show_shop_menu(self):
         """Показать меню магазина с локализацией"""
         self.shop_menu.clear()
@@ -2717,8 +2657,11 @@ class Game:
         
         # Добавляем стандартные уровни
         for i, level in enumerate(self.available_levels):
+            level_desc = level['description']
+            if level_desc in self.localization.texts:
+                level_desc = self.localization.get(level_desc)
             self.level_select_menu.add.button(
-                f"{level['name']} - {level['description']}", 
+                f"{level['name']} - {level_desc}", 
                 lambda idx=i: self.start_selected_level(idx)
             )
         
@@ -3186,38 +3129,6 @@ class Game:
         return level_data
     
      # УЛУЧШЕННАЯ ГЕНЕРАЦИЯ ПРЕПЯТСТВИЙ
-    def spawn_random_obstacle(self):
-        obstacle_types = [
-            (ObstacleType.SPIKE, 0.30),
-            (ObstacleType.PLATFORM, 0.22),
-            (ObstacleType.MOVING_SPIKE, 0.13),
-            (ObstacleType.SPIKE_CLUSTER, 0.08),
-            (ObstacleType.BOUNCING_PLATFORM, 0.07),
-            (ObstacleType.DISAPPEARING_PLATFORM, 0.06),
-            (ObstacleType.ROTATING_SPIKE, 0.08),  # КОНТЕНТ: Новое препятствие
-            (ObstacleType.ICE_PLATFORM, 0.06)  # КОНТЕНТ: Новое препятствие
-        ]
-        
-        types, weights = zip(*obstacle_types)
-        obstacle_type = random.choices(types, weights=weights)[0]
-        
-        if obstacle_type == ObstacleType.SPIKE:
-            self.spawn_spike()
-        elif obstacle_type == ObstacleType.PLATFORM:
-            self.spawn_platform()
-        elif obstacle_type == ObstacleType.MOVING_SPIKE:
-            self.spawn_moving_spike()
-        elif obstacle_type == ObstacleType.SPIKE_CLUSTER:
-            self.spawn_spike_cluster()
-        elif obstacle_type == ObstacleType.BOUNCING_PLATFORM:
-            self.spawn_bouncing_platform()
-        elif obstacle_type == ObstacleType.DISAPPEARING_PLATFORM:
-            self.spawn_disappearing_platform()
-        elif obstacle_type == ObstacleType.ROTATING_SPIKE:
-            self.spawn_rotating_spike()
-        elif obstacle_type == ObstacleType.ICE_PLATFORM:
-            self.spawn_ice_platform()
-    
     def spawn_spike(self):
         height = random.choice([80, 100, 120, 150])
         spike_color = random.choice([
@@ -8839,6 +8750,10 @@ class PromoSystem:
             return "Database error"
 
 if __name__ == "__main__":
+    # Резолвим рабочую директорию относительно файла игры, чтобы ресурсы и
+    # уровни загружались независимо от того, откуда запущена игра.
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
     game = Game()
 
     game.run()

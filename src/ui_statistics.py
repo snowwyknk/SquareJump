@@ -4,7 +4,7 @@
 
 import pygame
 import logging
-from typing import Dict, List, Tuple, Optional, Any
+from typing import List, Tuple
 from src.analytics import Analytics, AnalyticsVisualizer
 import math
 
