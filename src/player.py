@@ -73,143 +73,100 @@ class Player:
 
     def jump(self, jump_force: float) -> Tuple[bool, int]:
         """Выполнение прыжка"""
-        try:
-            if self.jumps_left > 0:
-                self.vy = jump_force
-                self.jumps_left -= 1
-                self.on_ground = False
+        if self.jumps_left > 0:
+            self.vy = jump_force
+            self.jumps_left -= 1
+            self.on_ground = False
 
-                # Визуальный эффект при прыжке
-                effect_size = min(10, 5 + self.skin_level // 3)
-                return True, effect_size
-            return False, 0
-        except Exception as e:
-            logging.error(f"Error jumping: {e}")
-            return False, 0
+            # Визуальный эффект при прыжке
+            effect_size = min(10, 5 + self.skin_level // 3)
+            return True, effect_size
+        return False, 0
 
     def get_rect(self) -> pygame.Rect:
         """Получение прямоугольника игрока для коллизий"""
-        try:
-            return pygame.Rect(self.x, self.y, self.size, self.size)
-        except Exception as e:
-            logging.error(f"Error getting player rect: {e}")
-            return None
+        return pygame.Rect(int(self.x), int(self.y), int(self.size), int(self.size))
 
     def activate_shield(self) -> bool:
         """Активация щита"""
-        try:
-            if self.has_shield:
-                self.invincible = True
-                self.invincible_timer = 300
-                self.has_shield = False
-                return True
-            return False
-        except Exception as e:
-            logging.error(f"Error activating shield: {e}")
-            return False
+        if self.has_shield:
+            self.invincible = True
+            self.invincible_timer = 300
+            self.has_shield = False
+            return True
+        return False
 
     def activate_speed_boost(self) -> bool:
         """Активация ускорения"""
-        try:
-            self.speed_boost_timer = 180
-            return True
-        except Exception as e:
-            logging.error(f"Error activating speed boost: {e}")
-            return False
+        self.speed_boost_timer = 180
+        return True
 
     def add_exp(self, amount: int) -> None:
         """Добавление опыта скину"""
-        try:
-            self.skin_exp += amount
-            self.total_exp += amount
+        self.skin_exp += amount
+        self.total_exp += amount
 
-            # Проверяем, не пора ли повысить уровень
-            while (self.skin_level < MAX_SKIN_LEVEL and
-                   self.skin_exp >= EXP_PER_LEVEL[self.skin_level]):
-                self.level_up()
-        except Exception as e:
-            logging.error(f"Error adding exp: {e}")
+        # Проверяем, не пора ли повысить уровень
+        while (self.skin_level < MAX_SKIN_LEVEL and
+               self.skin_exp >= EXP_PER_LEVEL[self.skin_level]):
+            self.level_up()
 
     def level_up(self) -> None:
         """Повышение уровня скина"""
-        try:
-            self.skin_level += 1
-            logging.info(f"Skin leveled up to {self.skin_level}!")
+        self.skin_level += 1
+        logging.info(f"Skin leveled up to {self.skin_level}!")
 
-            # Бонусы при повышении уровня
-            if self.skin_level % 5 == 0:
-                self.size += 2
-                logging.info(f"Player size increased to {self.size}")
-        except Exception as e:
-            logging.error(f"Error leveling up: {e}")
+        # Бонусы при повышении уровня
+        if self.skin_level % 5 == 0:
+            self.size += 2
+            logging.info(f"Player size increased to {self.size}")
 
     def get_exp_percentage(self) -> float:
         """Получение процента заполнения текущего уровня"""
-        try:
-            if self.skin_level >= MAX_SKIN_LEVEL:
-                return 100.0
+        if self.skin_level >= MAX_SKIN_LEVEL:
+            return 100.0
 
-            current_level_exp = EXP_PER_LEVEL[self.skin_level - 1]
-            next_level_exp = EXP_PER_LEVEL[self.skin_level]
-            exp_in_current = self.skin_exp - current_level_exp
-            exp_needed = next_level_exp - current_level_exp
+        current_level_exp = EXP_PER_LEVEL[self.skin_level - 1]
+        next_level_exp = EXP_PER_LEVEL[self.skin_level]
+        exp_in_current = self.skin_exp - current_level_exp
+        exp_needed = next_level_exp - current_level_exp
 
-            if exp_needed == 0:
-                return 0.0
-
-            percentage = (exp_in_current / exp_needed) * 100
-            return min(100.0, max(0.0, percentage))
-        except Exception as e:
-            logging.error(f"Error getting exp percentage: {e}")
+        if exp_needed == 0:
             return 0.0
+
+        percentage = (exp_in_current / exp_needed) * 100
+        return min(100.0, max(0.0, percentage))
     
     def take_damage(self, damage: float) -> bool:
         """Получение урона. Возвращает True если игрок умер"""
-        try:
-            if self.invincible:
-                return False
-            
-            self.health -= damage
-            if self.health <= 0:
-                self.health = 0
-                self.alive = False
-                return True
-            
-            # Временная неуязвимость после получения урона
-            self.invincible = True
-            self.invincible_timer = 60  # 1 секунда при 60 FPS
+        if self.invincible:
             return False
-        except Exception as e:
-            logging.error(f"Error taking damage: {e}")
-            return False
+        
+        self.health -= damage
+        if self.health <= 0:
+            self.health = 0
+            self.alive = False
+            return True
+        
+        # Временная неуязвимость после получения урона
+        self.invincible = True
+        self.invincible_timer = 60  # 1 секунда при 60 FPS
+        return False
     
     def heal(self, amount: float) -> None:
         """Восстановление здоровья"""
-        try:
-            self.health = min(self.max_health, self.health + amount)
-        except Exception as e:
-            logging.error(f"Error healing: {e}")
+        self.health = min(self.max_health, self.health + amount)
     
     def use_energy(self, amount: float) -> bool:
         """Использование энергии. Возвращает True если энергии достаточно"""
-        try:
-            if self.energy >= amount:
-                self.energy -= amount
-                return True
-            return False
-        except Exception as e:
-            logging.error(f"Error using energy: {e}")
-            return False
+        if self.energy >= amount:
+            self.energy -= amount
+            return True
+        return False
     
     def restore_energy(self, amount: float) -> None:
         """Восстановление энергии"""
-        try:
-            self.energy = min(self.max_energy, self.energy + amount)
-        except Exception as e:
-            logging.error(f"Error restoring energy: {e}")
+        self.energy = min(self.max_energy, self.energy + amount)
 
     def add_completed_level(self) -> None:
-        try:
-            self.completed_levels += 1
-        except Exception as e:
-            logging.error(f"Error adding completed level: {e}")
+        self.completed_levels += 1

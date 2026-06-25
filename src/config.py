@@ -1,10 +1,5 @@
 # config.py
-import pygame
 import os
-
-# Инициализация pygame
-pygame.init()
-pygame.mixer.init()
 
 # Настройки экрана
 SCREEN_WIDTH = 1920

@@ -12,6 +12,10 @@ import math
 import time
 import importlib.util
 
+# Гарантируем, что каталог игры есть в sys.path, чтобы пакет src импортировался
+# независимо от способа запуска (python game.py, ярлык, другой рабочий каталог).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from src.enums import GameState, ObstacleType, BonusType, EffectType, QuestType
 from src.localization import Localization
 from src.player import Player
@@ -136,7 +140,14 @@ EXP_PER_LEVEL = [0, 100, 250, 500, 1000, 1500, 2200, 3000, 4000, 5000,
 class Game:
     def __init__(self):
         pygame.init()
-        pygame.mixer.init()
+        # Аудио опционально: на машинах без звукового устройства mixer.init()
+        # бросает исключение, поэтому не валим игру, а отключаем звук.
+        try:
+            pygame.mixer.init()
+            self.audio_available = True
+        except pygame.error as e:
+            self.audio_available = False
+            logging.warning(f"Audio disabled (mixer init failed): {e}")
         
         # Константы
         self.SCREEN_WIDTH = 1366
@@ -404,6 +415,9 @@ class Game:
         
         self.use_pygame_menu = True
         
+        # Кэш градиентного фона (нужен до create_menus -> update_menu_theme)
+        self._gradient_bg_cache = None
+        
         # Создаем меню с флагом предотвращения рекурсии
         self._creating_menus = False
         self.create_menus()
@@ -475,7 +489,7 @@ class Game:
             self.title_font = pygame.font.SysFont('arial', 48, bold=True)
             self.small_font = pygame.font.SysFont('arial', 24)
             self.tiny_font = pygame.font.SysFont('arial', 18)
-        except:
+        except pygame.error:
             self.font = pygame.font.Font(None, 32)
             self.title_font = pygame.font.Font(None, 48)
             self.small_font = pygame.font.Font(None, 24)
@@ -508,6 +522,7 @@ class Game:
         self.skins = self.load_skins()
         self.current_skin = "cube01"
         self.player_image = None
+        self._skin_preview_cache = {}
         
         # Загружаем кастомные скины
         self.load_custom_skins()
@@ -558,6 +573,10 @@ class Game:
         self.percent = 0
         self.distance_traveled = 0
         self.level_end_x = 5000
+        # Паттерн-генерация (стиль Geometry Dash)
+        self.pattern_index = 0
+        self.pattern_distance = 0.0
+        self.bonus_cycle = ["magnet", "slow_time", "shield", "speed_boost"]
         
         # ✨ НОВЫЕ СИСТЕМЫ УЛУЧШЕНИЙ
         # Аналитика
@@ -1107,7 +1126,8 @@ class Game:
                     self.max_particles_limit = min(self.max_particles_limit, 50)
                     
                     # Применяем настройки звука
-                    pygame.mixer.music.set_volume(self.music_volume / 100)
+                    if pygame.mixer.get_init():
+                        pygame.mixer.music.set_volume(self.music_volume / 100)
                     if hasattr(self, "particle_system"):
                         self.particle_system.max_particles = self.max_particles_limit
             else:
@@ -1195,54 +1215,65 @@ class Game:
         ]
     
     def create_gradient_menu_bg(self):
-        """Создает красивый анимированный фон меню с градиентом"""
-        surf = pygame.Surface((self.SCREEN_WIDTH, self.SCREEN_HEIGHT))
-    
+        """Создаёт красивый градиентный фон меню. Результат кэшируется: фон
+        пересоздаётся только при смене размера экрана или оттенка (он зависит от
+        уровня скина), что убирает мерцание звёзд и нагрузку на каждый кадр."""
         # Цвет градиента зависит от уровня скина
         if self.player and hasattr(self.player, 'skin_level'):
             base_hue = (self.player.skin_level * 24) % 360
         else:
             base_hue = 240
-        
-        # УЛУЧШЕНИЕ: Более красивые начальные и конечные цвета
-        start_color = self.hsv_to_rgb(base_hue, 0.7, 0.25)
-        middle_color = self.hsv_to_rgb((base_hue + 30) % 360, 0.6, 0.35)
-        end_color = self.hsv_to_rgb((base_hue + 60) % 360, 0.8, 0.5)
-        
-        # Создаем двойной вертикальный градиент для большей глубины
+
+        cache_key = (self.SCREEN_WIDTH, self.SCREEN_HEIGHT, base_hue)
+        if self._gradient_bg_cache is not None and self._gradient_bg_cache[0] == cache_key:
+            return self._gradient_bg_cache[1]
+
+        surf = pygame.Surface((self.SCREEN_WIDTH, self.SCREEN_HEIGHT))
+
+        # Глубокий насыщенный градиент: тёмный верх -> яркий низ
+        start_color = self.hsv_to_rgb(base_hue, 0.75, 0.18)
+        middle_color = self.hsv_to_rgb((base_hue + 25) % 360, 0.65, 0.32)
+        end_color = self.hsv_to_rgb((base_hue + 55) % 360, 0.80, 0.52)
+
         for y in range(self.SCREEN_HEIGHT):
             t = y / self.SCREEN_HEIGHT
             if t < 0.5:
-                # Верхняя половина: от start к middle
                 t_local = t * 2
                 r = self.lerp(start_color[0], middle_color[0], t_local)
                 g = self.lerp(start_color[1], middle_color[1], t_local)
                 b = self.lerp(start_color[2], middle_color[2], t_local)
             else:
-                # Нижняя половина: от middle к end
                 t_local = (t - 0.5) * 2
                 r = self.lerp(middle_color[0], end_color[0], t_local)
                 g = self.lerp(middle_color[1], end_color[1], t_local)
                 b = self.lerp(middle_color[2], end_color[2], t_local)
             pygame.draw.line(surf, (int(r), int(g), int(b)), (0, y), (self.SCREEN_WIDTH, y))
-        
-        # УЛУЧШЕНИЕ: Больше звёзд с разной яркостью
-        for _ in range(80):
-            x = random.randint(0, self.SCREEN_WIDTH)
-            y = random.randint(0, self.SCREEN_HEIGHT)
-            size = random.randint(1, 3)
-            brightness = random.randint(100, 255)
-            color_val = min(255, brightness + 50)
-            pygame.draw.circle(surf, (brightness, brightness, color_val), (x, y), size)
-        
-        # УЛУЧШЕНИЕ: Добавляем тонкие линии для улучшения текстуры
-        for _ in range(5):
-            x1 = random.randint(0, self.SCREEN_WIDTH)
-            y1 = random.randint(0, self.SCREEN_HEIGHT)
-            x2 = x1 + random.randint(-200, 200)
-            y2 = y1 + random.randint(-200, 200)
-            pygame.draw.line(surf, (100, 150, 200), (x1, y1), (x2, y2), 1)
-        
+
+        # Звёзды со стабильным расположением (seed фиксирует раскладку при перерисовке)
+        star_rng = random.Random(base_hue * 1000 + self.SCREEN_WIDTH)
+        for _ in range(120):
+            x = star_rng.randint(0, self.SCREEN_WIDTH)
+            y = star_rng.randint(0, self.SCREEN_HEIGHT)
+            size = star_rng.randint(1, 3)
+            brightness = star_rng.randint(120, 255)
+            if size >= 3:
+                glow = pygame.Surface((size * 6, size * 6), pygame.SRCALPHA)
+                pygame.draw.circle(glow, (brightness, brightness, 255, 60),
+                                   (size * 3, size * 3), size * 3)
+                surf.blit(glow, (x - size * 3, y - size * 3))
+            pygame.draw.circle(surf, (brightness, brightness, min(255, brightness + 40)), (x, y), size)
+
+        # Мягкая виньетка по краям для глубины и фокуса на центре
+        vignette = pygame.Surface((self.SCREEN_WIDTH, self.SCREEN_HEIGHT), pygame.SRCALPHA)
+        edge = max(40, self.SCREEN_WIDTH // 12)
+        for i in range(edge):
+            alpha = int(110 * (1 - i / edge))
+            pygame.draw.rect(vignette, (0, 0, 0, alpha),
+                             (i, i, self.SCREEN_WIDTH - 2 * i, self.SCREEN_HEIGHT - 2 * i),
+                             1, border_radius=2)
+        surf.blit(vignette, (0, 0))
+
+        self._gradient_bg_cache = (cache_key, surf)
         return surf
 
     def create_light_menu_bg(self):
@@ -1331,21 +1362,33 @@ class Game:
         theme = pygame_menu.themes.THEME_DARK.copy()
         
         # Настраиваем тему для более красивого вида
-        theme.title_background_color = (20, 20, 50, 200)
+        theme.title_background_color = (18, 18, 46, 230)
+        theme.title_bar_style = pygame_menu.widgets.MENUBAR_STYLE_ADAPTIVE
         theme.title_font_color = (255, 215, 0)  # Золото
-        theme.widget_font_color = (255, 255, 255)
+        theme.title_font_size = 64
+        theme.title_offset = (28, 8)
+        theme.title_font_shadow = True
+        theme.title_font_shadow_color = (0, 0, 0)
+        theme.title_font_shadow_offset = 3
+
+        theme.widget_font_color = (235, 238, 255)
         theme.widget_font_selected_color = (255, 215, 0)
+        theme.widget_font_size = 30
+        theme.widget_font_shadow = True
+        theme.widget_font_shadow_color = (0, 0, 0)
+        theme.widget_font_shadow_offset = 2
+
         theme.background_color = (0, 0, 0, 0)
-        theme.title_font_size = 56
-        theme.widget_font_size = 28
-        theme.widget_margin = (0, 12)
-        theme.widget_padding = 20
+        theme.widget_margin = (0, 14)
+        theme.widget_padding = (10, 26)
         theme.widget_border_width = 2
-        theme.widget_border_color = (100, 100, 200)
-        theme.widget_box_background_color = (30, 30, 60, 150)
+        theme.widget_border_color = (120, 130, 220)
+        theme.widget_box_background_color = (28, 30, 64, 170)
+        theme.selection_color = (255, 215, 0)
         theme.widget_selection_effect = pygame_menu.widgets.HighlightSelection(
-            margin_x=10,
-            margin_y=5
+            border_width=2,
+            margin_x=14,
+            margin_y=6
         )
         
         # Убедимся, что градиентный фон создан
@@ -2291,7 +2334,8 @@ class Game:
     def change_music_volume(self, value):
         """Изменение громкости музыки"""
         self.music_volume = value
-        pygame.mixer.music.set_volume(value / 100)
+        if pygame.mixer.get_init():
+            pygame.mixer.music.set_volume(value / 100)
         self.save_language_settings()
 
     def change_sfx_volume(self, value):
@@ -3575,7 +3619,7 @@ class Game:
                     cropped_img = img.subsurface(pygame.Rect(left, top, right-left, bottom-top))
                 else:
                     cropped_img = img
-            except:
+            except (pygame.error, ValueError):
                 # Если произошла ошибка при обрезке, используем оригинал
                 cropped_img = img
             
@@ -4106,7 +4150,7 @@ class Game:
                     self.screen = pygame.display.set_mode(self.original_size)
                 else:
                     self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-            except:
+            except pygame.error:
                 pass
         
     def load_resources(self):
@@ -4902,6 +4946,8 @@ class Game:
         self.spawn_timer = 0
         self.percent = 0
         self.distance_traveled = 0
+        self.pattern_index = 0
+        self.pattern_distance = 0.0
         self.level_complete = False
         
         # Вычисляем масштаб один раз
@@ -5580,20 +5626,21 @@ class Game:
                 if self.enable_random_generation:
                     self.percent = int(self.distance_traveled / 15)  # Не ограничиваем для бесконечной генерации
             
-                self.spawn_timer += 1
-                spawn_interval = max(20, 60 - int(self.game_speed * 2))
-                
-                if self.spawn_timer > spawn_interval:
-                    self.spawn_timer = 0
-                    self.spawn_random_obstacle()
-                    
-                    # Случайный спавн бонусов (5% шанс)
-                    if random.random() < 0.05 and hasattr(self, 'bonuses'):
-                        bonus_type = random.choice(["magnet", "slow_time", "shield", "speed_boost"])
-                        y_pos = random.randint(200, 450)
+                # Генерация по паттернам (стиль Geometry Dash): расстояние, а не
+                # случайный интервал, определяет, когда появляется следующий паттерн.
+                self.pattern_distance -= self.game_speed
+                if self.pattern_distance <= 0:
+                    spacing = self.spawn_next_pattern()
+                    self.pattern_distance += spacing
+
+                    # Бонус выдаём ритмично между паттернами, а не случайно.
+                    if self.pattern_index % 7 == 0 and hasattr(self, 'bonuses'):
+                        bonus_type = self.bonus_cycle[
+                            (self.pattern_index // 7) % len(self.bonus_cycle)
+                        ]
                         self.bonuses.append(Bonus(
-                            self.SCREEN_WIDTH + 50,
-                            y_pos,
+                            self.SCREEN_WIDTH + 60,
+                            self.ground_y - 220,
                             bonus_type
                         ))
 
@@ -5760,147 +5807,138 @@ class Game:
     def show_level_complete_screen(self):
         self.state = GameState.LEVEL_COMPLETE
 
-    def spawn_random_obstacle(self):
-        # Добавляем больше разнообразия и логируем спавн для отладки
-        # Генерация препятствий основана на сложности уровня
-        difficulty = getattr(self, 'level_difficulty', 2)  # Default к средней сложности
-        
-        try:
-            # Распределение вероятности спавна препятствий зависит от сложности
-            if difficulty <= 1:
-                # Easy: больше платформ, меньше опасных препятствий
-                obstacle_type = random.choices(
-                    [ObstacleType.SPIKE, ObstacleType.PLATFORM, ObstacleType.BOUNCING_PLATFORM, ObstacleType.ICE_PLATFORM],
-                    weights=[0.20, 0.50, 0.20, 0.10]
-                )[0]
-            elif difficulty <= 2:
-                # Easy-Medium: сбалансированное распределение
-                obstacle_type = random.choices(
-                    [ObstacleType.SPIKE, ObstacleType.PLATFORM, ObstacleType.MOVING_SPIKE, ObstacleType.BOUNCING_PLATFORM, ObstacleType.DISAPPEARING_PLATFORM, ObstacleType.ICE_PLATFORM],
-                    weights=[0.25, 0.30, 0.15, 0.15, 0.10, 0.05]
-                )[0]
-            elif difficulty <= 3:
-                # Medium: больше вызовов
-                obstacle_type = random.choices(
-                    [ObstacleType.SPIKE, ObstacleType.PLATFORM, ObstacleType.MOVING_SPIKE, ObstacleType.SPIKE_CLUSTER, ObstacleType.BOUNCING_PLATFORM, ObstacleType.DISAPPEARING_PLATFORM, ObstacleType.ICE_PLATFORM],
-                    weights=[0.28, 0.22, 0.18, 0.10, 0.12, 0.08, 0.02]
-                )[0]
-            elif difficulty <= 4:
-                # Hard: опасные комбинации
-                obstacle_type = random.choices(
-                    [ObstacleType.SPIKE, ObstacleType.MOVING_SPIKE, ObstacleType.SPIKE_CLUSTER, ObstacleType.BOUNCING_PLATFORM, ObstacleType.DISAPPEARING_PLATFORM, ObstacleType.ICE_PLATFORM],
-                    weights=[0.30, 0.25, 0.20, 0.12, 0.10, 0.03]
-                )[0]
+    def get_obstacle_patterns(self):
+        """Фиксированный набор паттернов препятствий в стиле Geometry Dash.
+
+        Каждый паттерн — это группа препятствий с заданными смещениями (dx) и
+        высотой, спроектированная так, чтобы её можно было честно пройти. Паттерны
+        кэшируются и выбираются по очереди (не случайно), что даёт ритмичный,
+        предсказуемый и читаемый геймплей."""
+        if getattr(self, "_obstacle_patterns", None) is not None:
+            return self._obstacle_patterns
+
+        SPIKE = ObstacleType.SPIKE
+        PLATFORM = ObstacleType.PLATFORM
+        MOVING = ObstacleType.MOVING_SPIKE
+        BOUNCE = ObstacleType.BOUNCING_PLATFORM
+        DISAPPEAR = ObstacleType.DISAPPEARING_PLATFORM
+        ICE = ObstacleType.ICE_PLATFORM
+
+        C_SPIKE = (220, 20, 60)
+        C_PLATFORM = (70, 130, 180)
+        C_MOVING = (255, 69, 0)
+        C_BOUNCE = (0, 200, 100)
+        C_DISAPPEAR = (255, 165, 0)
+        C_ICE = (173, 216, 230)
+
+        def spike(dx, h):
+            return {"dx": dx, "type": SPIKE, "ground": True, "w": 60, "h": h, "color": C_SPIKE}
+
+        def plat(dx, elev, w, ptype=PLATFORM, color=C_PLATFORM, **extra):
+            spec = {"dx": dx, "type": ptype, "elev": elev, "w": w, "h": 25, "color": color}
+            spec.update(extra)
+            return spec
+
+        patterns = [
+            # --- лёгкие (min_diff 1) ---
+            {"min_diff": 1, "gap_frames": 95,
+             "obstacles": [spike(0, 90)],
+             "amethysts": [(20, 150)]},
+            {"min_diff": 1, "gap_frames": 95,
+             "obstacles": [plat(0, 130, 180)],
+             "amethysts": [(60, 180), (110, 180)]},
+            {"min_diff": 1, "gap_frames": 90,
+             "obstacles": [spike(0, 80), spike(80, 80)],
+             "amethysts": [(40, 175)]},
+            # --- средние (min_diff 2) ---
+            {"min_diff": 2, "gap_frames": 85,
+             "obstacles": [spike(0, 70), spike(85, 95), spike(170, 115)],
+             "amethysts": [(85, 205)]},
+            {"min_diff": 2, "gap_frames": 85,
+             "obstacles": [plat(0, 120, 150), plat(270, 150, 150)],
+             "amethysts": [(200, 185)]},
+            {"min_diff": 2, "gap_frames": 85,
+             "obstacles": [spike(0, 100), plat(200, 150, 160)],
+             "amethysts": [(270, 205)]},
+            {"min_diff": 2, "gap_frames": 80,
+             "obstacles": [plat(0, 70, 120, ptype=BOUNCE, color=C_BOUNCE, bounce_power=1.6)],
+             "amethysts": [(50, 260), (50, 300)]},
+            # --- сложные (min_diff 3) ---
+            {"min_diff": 3, "gap_frames": 74,
+             "obstacles": [{"dx": 0, "type": MOVING, "ground": True, "w": 50, "h": 90,
+                            "color": C_MOVING, "move_speed": 2.0}]},
+            {"min_diff": 3, "gap_frames": 74,
+             "obstacles": [spike(0, 100), spike(70, 100), spike(140, 100)]},
+            {"min_diff": 3, "gap_frames": 74,
+             "obstacles": [plat(0, 110, 220, ptype=ICE, color=C_ICE, slippery=True)],
+             "amethysts": [(80, 165), (140, 165)]},
+            # --- очень сложные (min_diff 4) ---
+            {"min_diff": 4, "gap_frames": 64,
+             "obstacles": [plat(0, 120, 150, ptype=DISAPPEAR, color=C_DISAPPEAR, disappear_timer=70),
+                           plat(240, 120, 150, ptype=DISAPPEAR, color=C_DISAPPEAR, disappear_timer=70)],
+             "amethysts": [(190, 185)]},
+            {"min_diff": 4, "gap_frames": 64,
+             "obstacles": [spike(0, 120), plat(170, 170, 130), spike(360, 120)]},
+            {"min_diff": 4, "gap_frames": 62,
+             "obstacles": [{"dx": 0, "type": MOVING, "ground": True, "w": 50, "h": 100,
+                            "color": C_MOVING, "move_speed": 2.5}, spike(170, 110)]},
+            # --- экстрим (min_diff 5) ---
+            {"min_diff": 5, "gap_frames": 54,
+             "obstacles": [spike(0, 130), spike(80, 130), spike(160, 130), spike(300, 130)]},
+        ]
+
+        for p in patterns:
+            p["length"] = max(o["dx"] + o["w"] for o in p["obstacles"])
+
+        self._obstacle_patterns = patterns
+        return patterns
+
+    def spawn_next_pattern(self):
+        """Спавнит следующий паттерн препятствий по очереди и возвращает дистанцию
+        (в пикселях) до спавна следующего паттерна. Чем выше сложность, тем меньше
+        зазор, но он масштабируется со скоростью, сохраняя честное время реакции."""
+        patterns = self.get_obstacle_patterns()
+
+        # Эффективная сложность плавно растёт с пройденной дистанцией (эндлес-режим)
+        base_diff = getattr(self, "level_difficulty", 2)
+        ramp = int(self.distance_traveled / 2500)
+        effective_diff = min(5, base_diff + ramp)
+
+        eligible = [p for p in patterns if p["min_diff"] <= effective_diff]
+        if not eligible:
+            eligible = patterns
+
+        pattern = eligible[self.pattern_index % len(eligible)]
+        self.pattern_index += 1
+
+        base_x = self.SCREEN_WIDTH + 60
+        ground_y = self.ground_y
+
+        for o in pattern["obstacles"]:
+            x = base_x + o["dx"]
+            if o.get("ground"):
+                y = self.SCREEN_HEIGHT - o["h"]
             else:
-                # Extreme: максимальный челлендж
-                obstacle_type = random.choices(
-                    [ObstacleType.SPIKE, ObstacleType.MOVING_SPIKE, ObstacleType.SPIKE_CLUSTER, ObstacleType.DISAPPEARING_PLATFORM, ObstacleType.ICE_PLATFORM],
-                    weights=[0.35, 0.30, 0.25, 0.08, 0.02]
-                )[0]
+                y = ground_y - o.get("elev", 120)
 
-            if obstacle_type == ObstacleType.SPIKE:
-                height = random.choice([80, 100, 120, 150])
-                self.obstacles.append(Obstacle(
-                    self.SCREEN_WIDTH + 50,
-                    self.SCREEN_HEIGHT - height,
-                    ObstacleType.SPIKE,
-                    60, height,
-                    (220, 20, 60)
-                ))
+            obstacle = Obstacle(x, y, o["type"], o["w"], o["h"], o["color"])
+            if "move_speed" in o:
+                obstacle.move_speed = o["move_speed"]
+                obstacle.original_y = y
+            if "bounce_power" in o:
+                obstacle.bounce_power = o["bounce_power"]
+            if "disappear_timer" in o:
+                obstacle.disappear_timer = o["disappear_timer"]
+                obstacle.visible = True
+            if o.get("slippery"):
+                obstacle.slippery = True
+            self.obstacles.append(obstacle)
 
-            elif obstacle_type == ObstacleType.PLATFORM:
-                width = random.randint(120, 250)
-                height = 25
-                y_pos = random.randint(300, 450)
-                platform = Obstacle(
-                    self.SCREEN_WIDTH + 50,
-                    y_pos,
-                    ObstacleType.PLATFORM,
-                    width, height,
-                    (70, 130, 180)
-                )
-                self.obstacles.append(platform)
+        for (adx, ady) in pattern.get("amethysts", []):
+            self.amethysts.append(Amethyst(base_x + adx, ground_y - ady, size=30))
 
-                if random.random() < 0.4:
-                    self.amethysts.append(Amethyst(
-                        platform.x + width // 2 - 15,
-                        y_pos - 40,
-                        size=random.randint(25, 35)
-                    ))
-
-            elif obstacle_type == ObstacleType.MOVING_SPIKE:
-                height = random.choice([60, 80, 100])
-                spike = Obstacle(
-                    self.SCREEN_WIDTH + 50,
-                    self.SCREEN_HEIGHT - height,
-                    ObstacleType.MOVING_SPIKE,
-                    50, height,
-                    (255, 69, 0)
-                )
-                spike.move_speed = random.uniform(1.0, 3.0)
-                spike.original_y = spike.y
-                self.obstacles.append(spike)
-
-            elif obstacle_type == ObstacleType.SPIKE_CLUSTER:
-                cluster_width = random.randint(200, 350)
-                spike_count = random.randint(3, 6)
-                spike_width = cluster_width // spike_count
-
-                for i in range(spike_count):
-                    spike_height = random.choice([70, 90, 110, 130])
-                    self.obstacles.append(Obstacle(
-                        self.SCREEN_WIDTH + 50 + i * spike_width,
-                        self.SCREEN_HEIGHT - spike_height,
-                        ObstacleType.SPIKE,
-                        spike_width - 10, spike_height,
-                        (178, 34, 34)
-                    ))
-
-            elif obstacle_type == ObstacleType.BOUNCING_PLATFORM:
-                width = random.randint(120, 200)
-                y_pos = random.randint(300, 450)
-                platform = Obstacle(
-                    self.SCREEN_WIDTH + 50,
-                    y_pos,
-                    ObstacleType.BOUNCING_PLATFORM,
-                    width, 25,
-                    (0, 200, 100)
-                )
-                platform.bounce_power = random.uniform(1.3, 1.8)
-                self.obstacles.append(platform)
-
-            elif obstacle_type == ObstacleType.DISAPPEARING_PLATFORM:
-                width = random.randint(100, 180)
-                y_pos = random.randint(300, 450)
-                platform = Obstacle(
-                    self.SCREEN_WIDTH + 50,
-                    y_pos,
-                    ObstacleType.DISAPPEARING_PLATFORM,
-                    width, 25,
-                    (255, 165, 0)
-                )
-                platform.disappear_timer = random.randint(45, 90)
-                platform.visible = True
-                self.obstacles.append(platform)
-
-            elif obstacle_type == ObstacleType.ICE_PLATFORM:
-                width = random.randint(120, 200)
-                y_pos = random.randint(300, 450)
-                platform = Obstacle(
-                    self.SCREEN_WIDTH + 50,
-                    y_pos,
-                    ObstacleType.ICE_PLATFORM,
-                    width, 25,
-                    (173, 216, 230)
-                )
-                platform.slippery = True
-                self.obstacles.append(platform)
-
-            # Логируем спавн для отладки
-            logging.info(f"Spawned obstacle: {obstacle_type} — total now {len(self.obstacles)}")
-
-        except Exception as e:
-            logging.error(f"Error in spawn_random_obstacle: {e}")
+        gap_frames = pattern.get("gap_frames", 80)
+        return pattern["length"] + self.game_speed * gap_frames
     # РЕДАКТОР УРОВНЕЙ
     def start_editor(self):
         self.editor_obstacles = []
@@ -7134,7 +7172,7 @@ class Game:
             f"{self.localization.get('score')}: {self.score}",
             f"{self.localization.get('amethysts')}: {collected_amethysts}/{total_amethysts}",
             f"{self.localization.get('percentage')}: {self.percent}%",
-            f"Бонус за завершение: +20 {self.localization.get('amethysts').lower()}!" if self.language == 'ru' else f"Completion Bonus: +20 Amethysts!",
+            f"Бонус за завершение: +20 {self.localization.get('amethysts').lower()}!" if self.language == 'ru' else "Completion Bonus: +20 Amethysts!",
         ]
         
         for i, stat in enumerate(stats):
@@ -7187,6 +7225,35 @@ class Game:
             pygame.draw.circle(self.screen, color, (x, y), 2)
 
 
+
+    def get_skin_preview(self, skin_id, size):
+        """Загружает и кэширует масштабированное превью скина для инвентаря.
+        Возвращает Surface size×size с реальным изображением скина либо None,
+        если файл не найден."""
+        key = (skin_id, size)
+        if key in self._skin_preview_cache:
+            return self._skin_preview_cache[key]
+
+        skin = self.skins.get(skin_id)
+        surface = None
+        filename = skin.get("image", "") if skin else ""
+        if filename:
+            for path in (
+                f"assets/game_project/skins/{filename}",
+                f"assets/skins/processed/{filename}",
+                f"assets/skins/{filename}",
+                filename,
+            ):
+                if os.path.exists(path):
+                    try:
+                        img = pygame.image.load(path).convert_alpha()
+                        surface = pygame.transform.smoothscale(img, (size, size))
+                    except pygame.error as e:
+                        logging.warning(f"Не удалось загрузить превью скина {skin_id}: {e}")
+                    break
+
+        self._skin_preview_cache[key] = surface
+        return surface
 
     def draw_inventory(self):
         self.screen.fill(self.BLACK)
@@ -7247,7 +7314,15 @@ class Game:
             # Определяем цвет скина по его названию
             skin_name = skin["name"].lower() if isinstance(skin["name"], str) else skin["name"].get(self.language, "").lower()
             
-            if "gold" in skin_name:
+            preview_img = self.get_skin_preview(skin_id, preview_size)
+            if preview_img is not None:
+                # Реальное изображение скина
+                self.screen.blit(preview_img, (preview_x, preview_y))
+                if not skin.get("owned"):
+                    dim = pygame.Surface((preview_size, preview_size), pygame.SRCALPHA)
+                    dim.fill((0, 0, 0, 120))
+                    self.screen.blit(dim, (preview_x, preview_y))
+            elif "gold" in skin_name:
                 # Золотой куб
                 pygame.draw.rect(self.screen, self.GOLD, (preview_x, preview_y, preview_size, preview_size), border_radius=8)
                 pygame.draw.rect(self.screen, (255, 215, 0), (preview_x + 5, preview_y + 5, preview_size - 10, preview_size - 10), border_radius=6)
@@ -8563,7 +8638,7 @@ class AccountSystem:
             # Пытаемся восстановить соединение
             try:
                 self.conn.rollback()
-            except:
+            except sqlite3.Error:
                 pass
     def save_last_session(self, username):
         if not self.conn:
