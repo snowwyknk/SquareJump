@@ -64,11 +64,7 @@ class Obstacle:
 
     def get_rect(self) -> pygame.Rect:
         """Получение прямоугольника препятствия"""
-        try:
-            return pygame.Rect(self.x, self.y, self.w, self.h)
-        except Exception as e:
-            logging.error(f"Error getting obstacle rect: {e}")
-            return None
+        return pygame.Rect(int(self.x), int(self.y), int(self.w), int(self.h))
 
     def is_off_screen(self) -> bool:
         """Проверка, вышло ли препятствие за экран"""
@@ -108,11 +104,7 @@ class Amethyst:
 
     def get_rect(self) -> pygame.Rect:
         """Получение прямоугольника аметиста"""
-        try:
-            return pygame.Rect(self.x - 2, self.y - 2, self.size + 4, self.size + 4)
-        except Exception as e:
-            logging.error(f"Error getting amethyst rect: {e}")
-            return None
+        return pygame.Rect(int(self.x - 2), int(self.y - 2), int(self.size + 4), int(self.size + 4))
 
     def is_off_screen(self) -> bool:
         """Проверка, вышел ли аметист за экран"""
@@ -180,11 +172,7 @@ class Bonus:
 
     def get_rect(self) -> pygame.Rect:
         """Получение прямоугольника бонуса"""
-        try:
-            return pygame.Rect(self.x - 2, self.y - 2, self.size + 4, self.size + 4)
-        except Exception as e:
-            logging.error(f"Error getting bonus rect: {e}")
-            return None
+        return pygame.Rect(int(self.x - 2), int(self.y - 2), int(self.size + 4), int(self.size + 4))
 
     def is_off_screen(self) -> bool:
         """Проверка, вышел ли бонус за экран"""
